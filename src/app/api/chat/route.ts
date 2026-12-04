@@ -10,6 +10,16 @@ const MODEL = process.env.OPENROUTER_MODEL ?? "google/gemini-2.5-flash";
 /** Bộ đọc PDF: "native" | "cloudflare-ai" (miễn phí) | "mistral-ocr" (trả phí, tốt cho PDF scan). Để trống = OpenRouter tự chọn. */
 const PDF_ENGINE = process.env.OPENROUTER_PDF_ENGINE;
 
+/** Header HTTP chỉ nhận ký tự ASCII: bỏ dấu tiếng Việt ("Thầy Cô AI" -> "Thay Co AI"). */
+const toAsciiHeader = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^\x20-\x7e]/g, "")
+    .trim();
+
 type Part =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } }
@@ -51,24 +61,33 @@ export async function POST(req: Request) {
 
   const hasPdf = messages.some((m) => m.attachments?.some((a) => a.data && !a.mimeType.startsWith("image/")));
 
-  const upstream = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      // Tùy chọn: hiển thị tên ứng dụng trên bảng xếp hạng OpenRouter.
-      ...(process.env.OPENROUTER_SITE_URL && { "HTTP-Referer": process.env.OPENROUTER_SITE_URL }),
-      ...(process.env.OPENROUTER_APP_NAME && { "X-OpenRouter-Title": process.env.OPENROUTER_APP_NAME }),
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: toOpenRouterMessages(messages),
-      temperature: 0.7,
-      stream: true,
-      ...(hasPdf && PDF_ENGINE && { plugins: [{ id: "file-parser", pdf: { engine: PDF_ENGINE } }] }),
-    }),
-    signal: req.signal,
-  });
+  const siteUrl = process.env.OPENROUTER_SITE_URL?.trim();
+  const appName = toAsciiHeader(process.env.OPENROUTER_APP_NAME ?? "");
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        // Tùy chọn: hiển thị tên ứng dụng trên bảng xếp hạng OpenRouter.
+        ...(siteUrl && { "HTTP-Referer": siteUrl }),
+        ...(appName && { "X-OpenRouter-Title": appName }),
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: toOpenRouterMessages(messages),
+        temperature: 0.7,
+        stream: true,
+        ...(hasPdf && PDF_ENGINE && { plugins: [{ id: "file-parser", pdf: { engine: PDF_ENGINE } }] }),
+      }),
+      signal: req.signal,
+    });
+  } catch (err) {
+    console.error("[api/chat] Không gọi được OpenRouter:", err);
+    return new Response(`Không gọi được OpenRouter: ${(err as Error).message}`, { status: 502 });
+  }
 
   if (!upstream.ok || !upstream.body) {
     let detail = upstream.statusText;
@@ -78,6 +97,7 @@ export async function POST(req: Request) {
     } catch {
       /* giữ statusText */
     }
+    console.error(`[api/chat] OpenRouter ${upstream.status}: ${detail}`);
     return new Response(`OpenRouter lỗi ${upstream.status}: ${detail}`, { status: 502 });
   }
 
