@@ -1,5 +1,6 @@
 import { Sheet } from "@/components/ui/Sheet";
 import { site } from "@/config/site";
+import { Logo } from "@/components/ui/Logo";
 
 const steps = [
   { title: "Bắt đầu cuộc trò chuyện", body: "Gõ câu hỏi vào khung chat: hỏi về một tác phẩm, nhờ hướng dẫn lập dàn ý, kiểm tra ngữ pháp, hoặc bất cứ điều gì về Ngữ Văn." },
@@ -12,9 +13,10 @@ export function AboutSheet({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <Sheet open={open} onClose={onClose} title="Giới thiệu & Hướng dẫn">
       <section className="space-y-3">
-        <h3 className="text-[22px] font-semibold tracking-tight">
-          {site.name} {site.emoji}
-        </h3>
+        <div className="flex items-center gap-3">
+          <Logo size={48} className="rounded-[12px]" />
+          <h3 className="text-[22px] font-semibold tracking-tight">{site.name}</h3>
+        </div>
         <p className="text-[15px] leading-relaxed text-text-2">{site.description}</p>
         <p className="text-[15px] leading-relaxed text-text-2">
           Triết lý cốt lõi: <span className="font-medium text-text">kiến tạo năng lực ngôn ngữ và tư duy phản biện</span>.

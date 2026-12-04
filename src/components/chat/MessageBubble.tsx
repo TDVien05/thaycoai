@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Message } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { Logo } from "@/components/ui/Logo";
 
 export function MessageBubble({ message, streaming }: { message: Message; streaming?: boolean }) {
   const isUser = message.role === "user";
@@ -15,8 +16,9 @@ export function MessageBubble({ message, streaming }: { message: Message; stream
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
-      className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}
+      className={cn("flex w-full items-end gap-2", isUser ? "justify-end" : "justify-start")}
     >
+      {!isUser && <Logo size={28} className="mb-0.5 rounded-[8px]" />}
       <div
         className={cn(
           "max-w-[85%] rounded-[22px] px-4 py-2.5 sm:max-w-[75%]",

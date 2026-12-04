@@ -8,6 +8,7 @@ import { WELCOME_MESSAGE } from "@/lib/system-prompt";
 import { site } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { Glass } from "@/components/ui/Glass";
+import { Logo } from "@/components/ui/Logo";
 import { Sidebar } from "./Sidebar";
 import { MessageBubble } from "./MessageBubble";
 import { Composer } from "./Composer";
@@ -128,8 +129,9 @@ export function ChatApp() {
               </Button>
             </>
           )}
-          <div className="flex-1 truncate text-center text-[15px] font-semibold tracking-tight">
-            {site.name} {site.emoji}
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[15px] font-semibold tracking-tight">
+            <Logo size={24} className="rounded-[6px]" />
+            <span className="truncate">{site.name}</span>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setAboutOpen(true)}>
             <Info size={14} />
