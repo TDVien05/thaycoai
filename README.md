@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Thầy Cô AI — trợ lý học Ngữ Văn (giao diện phong cách Apple)
 
-## Getting Started
+Ứng dụng chat AI hỗ trợ học sinh học Ngữ Văn theo phương pháp **gợi mở** (không đưa bài mẫu),
+dựng lại bố cục và tính năng của một trang tham khảo, với giao diện theo phong cách Apple:
+font hệ thống SF, nhiều khoảng trắng, kính mờ, bo góc lớn, chuyển động lò xo nhẹ, tự đổi sáng/tối.
 
-First, run the development server:
+## Công nghệ
+
+| Phần | Lựa chọn | Lý do |
+| --- | --- | --- |
+| Framework | **Next.js 16** (App Router) + **TypeScript** | Một repo cho cả giao diện và API; deploy Vercel 1 lệnh |
+| Style | **Tailwind CSS v4** | Viết nhanh, token màu Apple khai báo 1 chỗ trong `globals.css` |
+| Chuyển động | **Motion** (`motion/react`, tên mới của Framer Motion) | Hiệu ứng lò xo kiểu iOS |
+| Icon | **lucide-react** | Nét mảnh, gần SF Symbols |
+| AI | **@google/genai** (Gemini 2.5 Flash) gọi qua **API route phía server** | Khóa API không lộ ra trình duyệt |
+| Markdown | react-markdown + remark-gfm | Hiển thị câu trả lời có định dạng |
+
+## Chạy thử
 
 ```bash
+npm install
+cp .env.example .env.local   # Windows: copy .env.example .env.local
+# điền GEMINI_API_KEY (lấy tại https://aistudio.google.com/apikey)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu trúc
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    layout.tsx            # font, metadata, theme color
+    page.tsx              # trang chính
+    globals.css           # design tokens Apple (sáng/tối) + style Markdown
+    api/chat/route.ts     # gọi Gemini, stream câu trả lời
+  components/
+    ui/                   # Button (pill), Glass (kính mờ), Sheet (hộp thoại)
+    chat/                 # ChatApp, Sidebar, MessageBubble, Composer, AboutSheet, EmptyState
+  config/site.ts          # tên, mô tả, phần ghi công — sửa tại đây
+  lib/
+    system-prompt.ts      # lời nhắc hệ thống "Thầy/Cô" + lời chào
+    storage.ts            # lưu lịch sử chat vào localStorage
+```
 
-## Learn More
+## Tính năng
 
-To learn more about Next.js, take a look at the following resources:
+- Chat stream theo thời gian thực, hiển thị Markdown
+- Đính kèm ảnh / PDF (tối đa 8 MB mỗi tệp) gửi kèm cho mô hình
+- Lịch sử nhiều cuộc trò chuyện ở thanh bên (lưu trên trình duyệt), tạo mới / xóa
+- Hộp thoại "Giới thiệu & Hướng dẫn"
+- Responsive: thanh bên dạng ngăn kéo trên điện thoại
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Đẩy lên GitHub rồi import vào Vercel, thêm biến môi trường `GEMINI_API_KEY`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Ghi chú: tệp đính kèm không được lưu vào lịch sử (để tránh đầy localStorage), nên khi mở lại cuộc trò chuyện cũ, mô hình chỉ còn thấy phần chữ.
